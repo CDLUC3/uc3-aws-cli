@@ -16,13 +16,13 @@ ecr-repository-list() {
 
 ecr-repository-show(){
     REPO_NAME=$1
-    $AWSBIN ecr describe-repositories --repository-names $REPO_NAME | yq -ry '.repositories[]'
-    $AWSBIN ecr get-lifecycle-policy --repository-name $REPO_NAME | yq -ry '. | del(.registryId, .repositoryName)'
+    aws --no-cli-pager --output yaml ecr describe-repositories --repository-names $REPO_NAME | yq -ry '.repositories[]'
+    aws --no-cli-pager --output yaml ecr get-lifecycle-policy --repository-name $REPO_NAME | yq -ry '. | del(.registryId, .repositoryName)'
 }
 
 ecr-image-list(){
     REPO_NAME=$1
-    $AWSBIN ecr describe-images --repository-name $REPO_NAME | \
+    aws --no-cli-pager --output yaml ecr describe-images --repository-name $REPO_NAME | \
         yq -ry '.imageDetails[] | del(.registryId, .repositoryName, .imageManifestMediaType, .artifactMediaType, .lastRecordedPullTime)'
 }
  
@@ -64,26 +64,26 @@ ecr-image-push() {
 
 ecr-image-list-ids() {
     ECR_REPO_NAME=$1
-    $AWSBIN ecr list-images --repository-name $ECR_REPO_NAME | yq -r '.imageIds[].imageDigest'
+    aws --no-cli-pager --output yaml ecr list-images --repository-name $ECR_REPO_NAME | yq -r '.imageIds[].imageDigest'
 }
 
 ecr-image-delete() {
     ECR_REPO_NAME=$1
     IMAGE_ID=$2
-    $AWSBIN ecr batch-delete-image --repository-name $ECR_REPO_NAME --image-ids imageDigest=$IMAGE_ID
+    aws --no-cli-pager --output yaml ecr batch-delete-image --repository-name $ECR_REPO_NAME --image-ids imageDigest=$IMAGE_ID
 }
 
 ecr-repository-delete-images() {
     ECR_REPO_NAME=$1
     IMAGE_IDS=$(ecr-image-list-ids $ECR_REPO_NAME)
     for id in $IMAGE_IDS; do
-	$AWSBIN ecr batch-delete-image --repository-name $ECR_REPO_NAME --image-ids imageDigest=$id
+	aws --no-cli-pager --output yaml ecr batch-delete-image --repository-name $ECR_REPO_NAME --image-ids imageDigest=$id
     done
 }
 
 ecr-repository-delete() {
     ECR_REPO_NAME=$1
-    $AWSBIN ecr delete-repository --repository-name $ECR_REPO_NAME
+    aws --no-cli-pager --output yaml ecr delete-repository --repository-name $ECR_REPO_NAME
 }
 
 
