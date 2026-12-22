@@ -70,3 +70,21 @@ EOF
   echo $AWS_PROFILE
 }
 
+func ()
+{
+    if [[ ! -n "$@" ]]; then
+        echo === ALIASES ===;
+        alias;
+        echo;
+        echo === FUNCTIONS ===;
+        declare -f | sed '/^}/a\
+\
+' | perl -00 -pe 's/\s*\(/\t(/; s/\n{\s*/{ /; s/\n}\s*$/; }\n/; s/\n\s+/ /g; s/\(\) //;';
+        return;
+    fi;
+    for f in "$@";
+    do
+        type $f;
+    done
+}
+
