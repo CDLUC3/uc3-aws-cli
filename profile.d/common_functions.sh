@@ -24,12 +24,12 @@ aws-whoami() {
       * ) return;;
     esac
   else
-    $AWSBIN sts get-caller-identity
+    aws --no-cli-pager --output yaml sts get-caller-identity
   fi
 }
 
 aws-account-id() {
-  $AWSBIN sts get-caller-identity | yq -r '.Account'
+  aws --no-cli-pager --output yaml sts get-caller-identity | yq -r '.Account'
 }
 
 aws-region ()
